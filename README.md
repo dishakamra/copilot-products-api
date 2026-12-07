@@ -86,6 +86,14 @@ Filter list:
 curl "http://localhost:3000/products?name=Mouse&minPrice=10&maxPrice=100"
 ```
 
+Paginate list (`page` defaults to 1, `limit` defaults to 10, max 100):
+
+```bash
+curl "http://localhost:3000/products?page=2&limit=5"
+```
+
+The response includes `meta`: `{ "page", "limit", "total", "totalPages" }`. Invalid `page`/`limit` values return `400`.
+
 ## Tests
 
 There are currently no automated tests or `npm test` script configured in [package.json](C:/Users/disha/copilot-products-api/package.json).

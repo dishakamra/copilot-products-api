@@ -49,6 +49,19 @@ describe('Products API', () => {
     expect(Array.isArray(response.body.data)).toBe(true);
   });
 
+  it('should paginate the list of products', async () => {
+    const response = await request(app).get('/products?page=1&limit=1');
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeLessThanOrEqual(1);
+    expect(response.body.meta).toMatchObject({ page: 1, limit: 1 });
+    expect(response.body.meta.total).toBeGreaterThanOrEqual(1);
+  });
+
+  it('should return 400 for invalid pagination params', async () => {
+    const response = await request(app).get('/products?page=0');
+    expect(response.status).toBe(400);
+  });
+
   it('should delete the product', async () => {
     const response = await request(app).delete(`/products/${createdProductId}`);
     expect(response.status).toBe(200);

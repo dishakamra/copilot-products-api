@@ -18,6 +18,20 @@ const express = require('express');
 const router = express.Router();
 const productService = require('../services/productService');
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
+function parsePositiveInt(value, name, defaultValue, max) {
+  if (value === undefined) return defaultValue;
+  if (!/^\d+$/.test(value) || parseInt(value, 10) < 1) {
+    const err = new Error(`${name} must be a positive integer`);
+    err.statusCode = 400;
+    throw err;
+  }
+  return Math.min(parseInt(value, 10), max || Infinity);
+}
+
 router.get('/', async (req, res) => {
   try {
     const filters = {
@@ -25,8 +39,10 @@ router.get('/', async (req, res) => {
       minPrice: req.query.minPrice ? parseFloat(req.query.minPrice) : undefined,
       maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined
     };
-    const data = productService.list(filters);
-    res.json({ data });
+    const page = parsePositiveInt(req.query.page, 'page', DEFAULT_PAGE);
+    const limit = parsePositiveInt(req.query.limit, 'limit', DEFAULT_LIMIT, MAX_LIMIT);
+    const { items, meta } = productService.listPaginated(filters, { page, limit });
+    res.json({ data: items, meta });
   } catch (err) {
     res.status(err.statusCode || 500).json({ error: { message: err.message } });
   }

@@ -69,6 +69,16 @@ class ProductService {
     return result;
   }
 
+  listPaginated(filters, { page = 1, limit = 10 } = {}) {
+    const all = this.list(filters);
+    const total = all.length;
+    const start = (page - 1) * limit;
+    return {
+      items: all.slice(start, start + limit),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) }
+    };
+  }
+
   getById(id) {
     const product = this.products.get(id);
     if (!product) {
