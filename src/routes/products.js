@@ -5,6 +5,7 @@
  * GET /products
  * GET /products/:id
  * POST /products
+ * PUT /products/:id
  * PATCH /products/:id
  * DELETE /products/:id
  *
@@ -44,6 +45,15 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const data = productService.create(req.body);
+    res.json({ data });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ error: { message: err.message } });
+  }
+});
+
+router.put('/:id', async (req, res) => {
+  try {
+    const data = productService.replace(req.params.id, req.body);
     res.json({ data });
   } catch (err) {
     res.status(err.statusCode || 500).json({ error: { message: err.message } });
