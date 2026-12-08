@@ -35,6 +35,7 @@ Server defaults to `http://localhost:3000`.
 - `GET /products`
 - `GET /products/:id`
 - `POST /products`
+- `PUT /products/:id`
 - `PATCH /products/:id`
 - `DELETE /products/:id`
 
@@ -72,6 +73,15 @@ Update product (replace `<id>`):
 curl -X PATCH http://localhost:3000/products/<id> \
   -H "Content-Type: application/json" \
   -d "{\"price\":30}"
+```
+
+Replace product (replace `<id>`). The body must contain `name` and `price`,
+may contain `tags`, and rejects any other fields:
+
+```bash
+curl -X PUT http://localhost:3000/products/<id> \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Keyboard\",\"price\":30}"
 ```
 
 Delete product (replace `<id>`):

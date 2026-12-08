@@ -7,6 +7,7 @@
  * - list(filters)
  * - getById(id)
  * - create(input)
+ * - replace(id, input)
  * - update(id, patch)
  * - remove(id)
  *
@@ -88,6 +89,30 @@ class ProductService {
     }
     this.products.set(value.id, value);
     return value;
+  }
+
+  replace(id, input) {
+    this.getById(id);
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      const err = new Error('Product input must be an object.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const unknownFields = Object.keys(input).filter(key => !['name', 'price', 'tags'].includes(key));
+    if (unknownFields.length) {
+      const err = new Error(`Unknown fields: ${unknownFields.join(', ')}`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const { value, error } = validateProductInput(input);
+    if (error) {
+      const err = new Error(error);
+      err.statusCode = 400;
+      throw err;
+    }
+    const product = { id, ...value };
+    this.products.set(id, product);
+    return product;
   }
 
   update(id, patch) {
